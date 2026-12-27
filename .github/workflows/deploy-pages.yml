@@ -1,0 +1,44 @@
+name: Deploy landing page to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download site files
+        run: |
+          set -euo pipefail
+          BASE="https://xktrnjworcidpcgqnjet.supabase.co/storage/v1/object/public/sas-landing-page"
+          mkdir -p site/images
+          for f in index.html styles.css script.js favicon.svg \
+                   images/logo.svg \
+                   images/placeholder-studio-1.jpg images/placeholder-studio-2.jpg \
+                   images/placeholder-mic-1.jpg images/placeholder-gear-1.jpg \
+                   images/placeholder-gear-2.jpg images/placeholder-session-1.jpg; do
+            echo "fetch $f"
+            curl -fsSL "$BASE/$f" -o "site/$f"
+          done
+          touch site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
