@@ -21,18 +21,24 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download site files
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Prepare site files
         run: |
           set -euo pipefail
-          BASE="https://xktrnjworcidpcgqnjet.supabase.co/storage/v1/object/public/sas-landing-page"
-          mkdir -p site/images
-          for f in index.html styles.css script.js favicon.svg \
-                   images/logo.png \
-                   images/studio-booth.jpg images/workstation.jpg \
-                   images/mic-booth.jpg images/mic-bokeh.jpg images/mic-closeup.jpg; do
-            echo "fetch $f"
-            curl -fsSL "$BASE/$f" -o "site/$f"
-          done
+          if [ -f site/index.html ]; then
+            echo "Using committed site/ files"
+          else
+            BASE="https://xktrnjworcidpcgqnjet.supabase.co/storage/v1/object/public/sas-landing-page"
+            mkdir -p site/images
+            for f in index.html styles.css script.js favicon.svg \
+                     images/logo.png \
+                     images/studio-booth.jpg images/workstation.jpg \
+                     images/mic-booth.jpg images/mic-bokeh.jpg images/mic-closeup.jpg; do
+              echo "fetch $f"
+              curl -fsSL "$BASE/$f" -o "site/$f"
+            done
+          fi
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
