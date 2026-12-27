@@ -27,10 +27,9 @@ jobs:
           BASE="https://xktrnjworcidpcgqnjet.supabase.co/storage/v1/object/public/sas-landing-page"
           mkdir -p site/images
           for f in index.html styles.css script.js favicon.svg \
-                   images/logo.svg \
-                   images/placeholder-studio-1.jpg images/placeholder-studio-2.jpg \
-                   images/placeholder-mic-1.jpg images/placeholder-gear-1.jpg \
-                   images/placeholder-gear-2.jpg images/placeholder-session-1.jpg; do
+                   images/logo.png \
+                   images/studio-booth.jpg images/workstation.jpg \
+                   images/mic-booth.jpg images/mic-bokeh.jpg images/mic-closeup.jpg; do
             echo "fetch $f"
             curl -fsSL "$BASE/$f" -o "site/$f"
           done
